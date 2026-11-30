@@ -43,6 +43,7 @@ const socialMediaRoutes = require("./routes/socialMedia");
 const accountDeletionRoutes = require("./routes/accountDeletion");
 const kycRoutes = require("./routes/kyc");
 const appVersionRoutes = require("./routes/appVersion");
+const volunteerRoutes = require("./routes/volunteers");
 const AccountDeletionController = require("./controllers/AccountDeletionController");
 
 // Health check and API info
@@ -80,6 +81,7 @@ app.use("/v1/media", mediaRoutes);
 app.use("/v1/social-media", socialMediaRoutes);
 app.use("/v1/kyc", kycRoutes);
 app.use("/v1/app-version", appVersionRoutes);
+app.use("/v1/volunteers", volunteerRoutes);
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
