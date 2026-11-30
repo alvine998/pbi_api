@@ -2,27 +2,13 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 const auth = require("../middleware/auth");
 const admin = require("../middleware/admin");
 const KycController = require("../controllers/KycController");
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadDir = "uploads";
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, `kyc-${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
-});
+const { uploadParsedFiles } = require("../helpers/r2Storage");
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|webp/;
@@ -98,6 +84,7 @@ router.post(
     { name: "ktpImage", maxCount: 1 },
     { name: "selfieImage", maxCount: 1 },
   ]),
+  uploadParsedFiles("kyc"),
   KycController.submitKyc
 );
 

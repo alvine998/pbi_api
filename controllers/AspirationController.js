@@ -75,11 +75,7 @@ exports.createAspiration = async (req, res) => {
       });
     }
 
-    const attachment = req.file
-      ? `${req.protocol}://${req.get("host")}/uploads/aspirations/${
-          req.file.filename
-        }`
-      : null;
+    const attachment = req.file ? req.file.url : null;
 
     const aspiration = await Aspiration.create({
       type,

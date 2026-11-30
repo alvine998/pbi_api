@@ -2,27 +2,13 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 const auth = require("../middleware/auth");
 const ProductCategoryController = require("../controllers/ProductCategoryController");
+const { uploadParsedFiles } = require("../helpers/r2Storage");
 
 // Configure multer for icon uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadDir = "uploads/categories";
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, "icon-" + uniqueSuffix + path.extname(file.originalname));
-  },
-});
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit for icons
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|webp|svg/;
@@ -158,6 +144,7 @@ router.post(
   "/",
   auth,
   upload.single("icon"),
+  uploadParsedFiles("categories"),
   ProductCategoryController.createCategory
 );
 
@@ -209,6 +196,7 @@ router.put(
   "/:id",
   auth,
   upload.single("icon"),
+  uploadParsedFiles("categories"),
   ProductCategoryController.updateCategory
 );
 

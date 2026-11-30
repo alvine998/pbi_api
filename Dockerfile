@@ -27,10 +27,8 @@ COPY --from=builder /app/node_modules ./node_modules
 # Copy application source
 COPY . .
 
-# Create uploads directory with proper permissions
-RUN mkdir -p /app/uploads && \
-    chown -R nodejs:nodejs /app && \
-    chmod -R 755 /app/uploads
+# Keep the legacy uploads directory available for files created before R2 migration
+RUN mkdir -p /app/uploads && chown -R nodejs:nodejs /app
 
 # Switch to non-root user
 USER nodejs

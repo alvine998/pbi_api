@@ -54,7 +54,7 @@ exports.createProduct = async (req, res) => {
   try {
     const { name, price, category, categoryId, description, stock, images } =
       req.body;
-    const uploadedImages = req.files ? req.files.map((f) => f.filename) : [];
+    const uploadedImages = req.files ? req.files.map((f) => f.url) : [];
 
     const product = await Product.create({
       name,
@@ -86,7 +86,7 @@ exports.updateProduct = async (req, res) => {
     const { name, price, category, categoryId, description, stock, images } =
       req.body;
     const uploadedImages = req.files
-      ? req.files.map((f) => f.filename)
+      ? req.files.map((f) => f.url)
       : undefined;
 
     const product = await Product.findByPk(id);

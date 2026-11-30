@@ -2,10 +2,9 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { OAuth2Client } = require("google-auth-library");
-const fs = require("fs");
-const path = require("path");
 const User = require("../models/User");
 const { logActivity } = require("../helpers/activityLogger");
+const { deleteObject } = require("../helpers/r2Storage");
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -163,7 +162,7 @@ exports.register = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const { name, email, phone } = req.body;
-    const avatar = req.file ? req.file.filename : undefined;
+    const avatar = req.file ? req.file.url : undefined;
 
     const user = await User.findByPk(req.user.id);
     if (!user) {
@@ -221,12 +220,11 @@ exports.deleteAccount = async (req, res) => {
     await user.destroy();
 
     if (avatar) {
-      const avatarPath = path.join(__dirname, "..", "uploads", avatar);
-      fs.unlink(avatarPath, (error) => {
-        if (error && error.code !== "ENOENT") {
-          console.error("Failed to delete avatar:", error.message);
-        }
-      });
+      try {
+        await deleteObject(avatar);
+      } catch (error) {
+        console.error("Failed to delete avatar from R2:", error.message);
+      }
     }
 
     res.json({

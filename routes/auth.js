@@ -3,8 +3,9 @@ const router = express.Router();
 const multer = require("multer");
 const auth = require("../middleware/auth");
 const AuthController = require("../controllers/AuthController");
+const { uploadParsedFiles } = require("../helpers/r2Storage");
 
-const upload = multer({ dest: "uploads/" });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
 /**
  * @swagger
@@ -152,6 +153,7 @@ router.put(
   "/profile",
   auth,
   upload.single("avatar"),
+  uploadParsedFiles("avatars"),
   AuthController.updateProfile
 );
 

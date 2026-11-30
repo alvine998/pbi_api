@@ -2,26 +2,12 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 const auth = require("../middleware/auth");
 const AspirationController = require("../controllers/AspirationController");
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadDir = "uploads/aspirations";
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, "attachment-" + uniqueSuffix + path.extname(file.originalname));
-  },
-});
+const { uploadParsedFiles } = require("../helpers/r2Storage");
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|webp/;
@@ -165,6 +151,7 @@ router.post(
   "/",
   auth,
   upload.single("attachment"),
+  uploadParsedFiles("aspirations"),
   AspirationController.createAspiration
 );
 

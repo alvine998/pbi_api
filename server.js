@@ -14,7 +14,7 @@ app.use(cors({ origin: "*" }));
 app.use(morgan("dev"));
 app.use(express.json({ limit: "200mb" }));
 app.use(express.urlencoded({ extended: true, limit: "200mb" }));
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static("uploads")); // legacy files from before R2 migration
 
 // Swagger Documentation
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

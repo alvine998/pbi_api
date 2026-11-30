@@ -2,26 +2,11 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 const auth = require("../middleware/auth");
-
-// Configure multer storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadDir = "uploads";
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  },
-});
+const { uploadParsedFiles } = require("../helpers/r2Storage");
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|webp|pdf|doc|docx|xls|xlsx|mp4|mp3/;
@@ -93,15 +78,19 @@ const getFileType = (mimetype) => {
  *                     url:
  *                       type: string
  */
-router.post("/", auth, upload.single("file"), async (req, res) => {
+router.post(
+  "/",
+  auth,
+  upload.single("file"),
+  uploadParsedFiles("uploads"),
+  async (req, res) => {
   if (!req.file) {
     return res
       .status(400)
       .json({ error: "Bad Request", message: "No file uploaded" });
   }
 
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
-  const fileUrl = `${baseUrl}/uploads/${req.file.filename}`;
+  const fileUrl = req.file.url;
 
   // Save to Media library
   const media = await MediaController.saveMedia({
@@ -119,7 +108,7 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
     file: media || {
       filename: req.file.filename,
       originalname: req.file.originalname,
-      path: req.file.path,
+      path: req.file.url,
       size: req.file.size,
       url: fileUrl,
     },
@@ -168,18 +157,22 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
  *                       url:
  *                         type: string
  */
-router.post("/multiple", auth, upload.array("files", 10), async (req, res) => {
+router.post(
+  "/multiple",
+  auth,
+  upload.array("files", 10),
+  uploadParsedFiles("uploads"),
+  async (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res
       .status(400)
       .json({ error: "Bad Request", message: "No files uploaded" });
   }
 
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
   const savedFiles = [];
 
   for (const file of req.files) {
-    const fileUrl = `${baseUrl}/uploads/${file.filename}`;
+    const fileUrl = file.url;
     const media = await MediaController.saveMedia({
       filename: file.filename,
       originalname: file.originalname,

@@ -1,7 +1,6 @@
 const Media = require("../models/Media");
 const { Op } = require("sequelize");
-const fs = require("fs");
-const path = require("path");
+const { deleteObject } = require("../helpers/r2Storage");
 const { logActivity } = require("../helpers/activityLogger");
 
 exports.listMedia = async (req, res) => {
@@ -46,11 +45,7 @@ exports.deleteMedia = async (req, res) => {
         .json({ error: "Not Found", message: "Media not found" });
     }
 
-    // Delete file from filesystem
-    const filePath = path.join(__dirname, "../", "uploads", media.filename);
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
+    await deleteObject(media.filename);
 
     const originalName = media.originalname;
     await media.destroy();

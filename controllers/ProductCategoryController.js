@@ -60,8 +60,7 @@ exports.createCategory = async (req, res) => {
     // Use uploaded file or provided image URL
     let categoryImage = image;
     if (req.file) {
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-      categoryImage = `${baseUrl}/uploads/categories/${req.file.filename}`;
+      categoryImage = req.file.url;
     }
 
     const category = await ProductCategory.create({
@@ -102,8 +101,7 @@ exports.updateCategory = async (req, res) => {
     // Use uploaded file or provided image URL
     let categoryImage = image;
     if (req.file) {
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-      categoryImage = `${baseUrl}/uploads/categories/${req.file.filename}`;
+      categoryImage = req.file.url;
     }
 
     await category.update({

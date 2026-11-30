@@ -3,8 +3,9 @@ const router = express.Router();
 const multer = require("multer");
 const auth = require("../middleware/auth");
 const ProductController = require("../controllers/ProductController");
+const { uploadParsedFiles } = require("../helpers/r2Storage");
 
-const upload = multer({ dest: "uploads/" });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 
 /**
  * @swagger
@@ -133,7 +134,7 @@ router.get("/:id", ProductController.getProductById);
  *                 product:
  *                   $ref: '#/components/schemas/Product'
  */
-router.post("/", auth, upload.array("images"), ProductController.createProduct);
+router.post("/", auth, upload.array("images"), uploadParsedFiles("products"), ProductController.createProduct);
 
 /**
  * @swagger
@@ -189,6 +190,7 @@ router.put(
   "/:id",
   auth,
   upload.array("images"),
+  uploadParsedFiles("products"),
   ProductController.updateProduct
 );
 

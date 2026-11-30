@@ -18,8 +18,7 @@ const sanitizeUser = (user) => {
 const resolveUploadedImage = (req, fieldName) => {
   const uploaded = req.files && req.files[fieldName] && req.files[fieldName][0];
   if (uploaded) {
-    const baseUrl = `${req.protocol}://${req.get("host")}`;
-    return `${baseUrl}/uploads/${uploaded.filename}`;
+    return uploaded.url;
   }
   return req.body[fieldName] ? String(req.body[fieldName]).trim() : "";
 };
