@@ -264,6 +264,22 @@ const options = {
             updatedAt: { type: "string", format: "date-time" },
           },
         },
+        AppVersion: {
+          type: "object",
+          properties: {
+            id: { type: "integer" },
+            platform: { type: "string", enum: ["android", "ios", "all"] },
+            latestVersion: { type: "string" },
+            minSupportedVersion: { type: "string" },
+            forceUpdate: { type: "boolean" },
+            updateTitle: { type: "string" },
+            updateMessage: { type: "string", nullable: true },
+            storeUrl: { type: "string", nullable: true },
+            isActive: { type: "boolean" },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
         Error: {
           type: "object",
           properties: {

@@ -33,6 +33,7 @@ const activityRoutes = require("./routes/activity");
 const voucherRoutes = require("./routes/vouchers");
 const discountRoutes = require("./routes/discounts");
 const transactionRoutes = require("./routes/transactions");
+const cartRoutes = require("./routes/cart");
 const productCategoryRoutes = require("./routes/productCategories");
 const uploadRoutes = require("./routes/upload");
 const dashboardRoutes = require("./routes/dashboard");
@@ -41,6 +42,7 @@ const mediaRoutes = require("./routes/media");
 const socialMediaRoutes = require("./routes/socialMedia");
 const accountDeletionRoutes = require("./routes/accountDeletion");
 const kycRoutes = require("./routes/kyc");
+const appVersionRoutes = require("./routes/appVersion");
 const AccountDeletionController = require("./controllers/AccountDeletionController");
 
 // Health check and API info
@@ -69,6 +71,7 @@ app.use("/v1/activity-log", activityRoutes);
 app.use("/v1/vouchers", voucherRoutes);
 app.use("/v1/discounts", discountRoutes);
 app.use("/v1/transactions", transactionRoutes);
+app.use("/v1/cart", cartRoutes);
 app.use("/v1/product/categories", productCategoryRoutes);
 app.use("/v1/upload", uploadRoutes);
 app.use("/v1/dashboard", dashboardRoutes);
@@ -76,6 +79,7 @@ app.use("/v1/events", eventRoutes);
 app.use("/v1/media", mediaRoutes);
 app.use("/v1/social-media", socialMediaRoutes);
 app.use("/v1/kyc", kycRoutes);
+app.use("/v1/app-version", appVersionRoutes);
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
