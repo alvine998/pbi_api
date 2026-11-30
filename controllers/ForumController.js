@@ -2,6 +2,7 @@ const Forum = require("../models/Forum");
 const ForumComment = require("../models/ForumComment");
 const { Op } = require("sequelize");
 const { logActivity } = require("../helpers/activityLogger");
+const { createUserNotification } = require("../helpers/notificationHelper");
 
 // Forum Posts CRUD
 exports.listForums = async (req, res) => {
@@ -199,6 +200,20 @@ exports.addComment = async (req, res) => {
 
     // Update comment count
     await forum.update({ commentCount: forum.commentCount + 1 });
+
+    const commenterId = userId || req.user?.id;
+    if (forum.userId && Number(forum.userId) !== Number(commenterId)) {
+      await createUserNotification({
+        userId: forum.userId,
+        title: "Komentar Baru di Forum",
+        message: `Seseorang mengomentari diskusi "${forum.title}": ${String(content).slice(0, 100)}`,
+        type: "info",
+        category: "Sosial",
+        referenceType: "Forum",
+        referenceId: forum.id,
+        sender: req.user?.name || "Anggota PBI",
+      });
+    }
 
     res.status(201).json(comment);
   } catch (error) {

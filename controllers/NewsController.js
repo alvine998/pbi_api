@@ -4,7 +4,9 @@ const { Op } = require("sequelize");
 exports.listNews = async (req, res) => {
   try {
     const { page = 1, limit = 10, search = "", status, category } = req.query;
-    const offset = (page - 1) * limit;
+    const parsedPage = Math.max(1, parseInt(page, 10) || 1);
+    const parsedLimit = Math.max(1, parseInt(limit, 10) || 10);
+    const offset = (parsedPage - 1) * parsedLimit;
 
     const where = {};
     if (search) {
@@ -22,15 +24,21 @@ exports.listNews = async (req, res) => {
 
     const { count, rows } = await News.findAndCountAll({
       where,
-      limit: parseInt(limit),
-      offset: parseInt(offset),
-      order: [["createdAt", "DESC"]],
+      limit: parsedLimit,
+      offset,
+      order: [
+        ["createdAt", "DESC"],
+        ["id", "DESC"],
+      ],
     });
+
+    const totalPages = Math.ceil(count / parsedLimit);
 
     res.json({
       totalItems: count,
-      totalPages: Math.ceil(count / limit),
-      currentPage: parseInt(page),
+      totalPages,
+      currentPage: parsedPage,
+      hasMore: parsedPage < totalPages,
       items: rows,
     });
   } catch (error) {

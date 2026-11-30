@@ -2,6 +2,10 @@ const { Op } = require("sequelize");
 const KycSubmission = require("../models/KycSubmission");
 const User = require("../models/User");
 const { logActivity } = require("../helpers/activityLogger");
+const {
+  createUserNotification,
+  notifyAdmins,
+} = require("../helpers/notificationHelper");
 
 const ALLOWED_STATUSES = ["waiting", "approved", "rejected"];
 
@@ -119,6 +123,16 @@ exports.submitKyc = async (req, res) => {
       submission.id,
       `User ${user.email} submitted KYC for approval`
     );
+
+    await notifyAdmins({
+      title: "Pengajuan Verifikasi KYC Baru",
+      message: `${user.name || user.email} telah mengajukan verifikasi KYC dan menunggu peninjauan.`,
+      type: "info",
+      category: "Keamanan",
+      referenceType: "KycSubmission",
+      referenceId: submission.id,
+      sender: user.name || user.email,
+    });
 
     return res.status(201).json({
       message: "KYC submitted and waiting for admin approval",
@@ -293,6 +307,18 @@ exports.approveKyc = async (req, res) => {
       `Approved KYC submission #${submission.id} for user #${submission.userId}`
     );
 
+    await createUserNotification({
+      userId: submission.userId,
+      title: "Verifikasi KYC Disetujui",
+      message:
+        "Selamat! Pengajuan verifikasi KYC Anda telah disetujui. Kini Anda dapat mengakses seluruh fitur anggota.",
+      type: "success",
+      category: "Keamanan",
+      referenceType: "KycSubmission",
+      referenceId: submission.id,
+      sender: "Tim Verifikasi PBI",
+    });
+
     return res.json({
       message: "KYC approved successfully",
       kyc: submission,
@@ -350,6 +376,17 @@ exports.rejectKyc = async (req, res) => {
       submission.id,
       `Rejected KYC submission #${submission.id} for user #${submission.userId}: ${reason}`
     );
+
+    await createUserNotification({
+      userId: submission.userId,
+      title: "Verifikasi KYC Ditolak",
+      message: `Pengajuan verifikasi KYC Anda ditolak. Alasan: ${reason}. Silakan periksa kembali data Anda dan ajukan ulang.`,
+      type: "error",
+      category: "Keamanan",
+      referenceType: "KycSubmission",
+      referenceId: submission.id,
+      sender: "Tim Verifikasi PBI",
+    });
 
     return res.json({
       message: "KYC rejected",

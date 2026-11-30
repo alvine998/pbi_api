@@ -7,7 +7,7 @@ const NotificationController = require("../controllers/NotificationController");
  * @swagger
  * /v1/notifications:
  *   get:
- *     summary: List all notifications
+ *     summary: List notifications for the authenticated user (or all for admin with scope=all)
  *     tags: [Notifications]
  *     security:
  *       - bearerAuth: []
@@ -30,10 +30,20 @@ const NotificationController = require("../controllers/NotificationController");
  *           type: string
  *         description: Filter by status (Unread, Read)
  *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *         description: Filter by category
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search by title or message
+ *       - in: query
  *         name: userId
  *         schema:
  *           type: integer
- *         description: Filter by user ID
+ *         description: Filter by user ID (admin only)
  *     responses:
  *       200:
  *         description: List of notifications
@@ -48,12 +58,58 @@ const NotificationController = require("../controllers/NotificationController");
  *                   type: integer
  *                 currentPage:
  *                   type: integer
+ *                 unreadCount:
+ *                   type: integer
  *                 items:
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/Notification'
  */
 router.get("/", auth, NotificationController.listNotifications);
+
+/**
+ * @swagger
+ * /v1/notifications/unread-count:
+ *   get:
+ *     summary: Get unread notification count for the authenticated user
+ *     tags: [Notifications]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Unread notification count
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 unreadCount:
+ *                   type: integer
+ */
+router.get("/unread-count", auth, NotificationController.getUnreadCount);
+
+/**
+ * @swagger
+ * /v1/notifications/read-all:
+ *   patch:
+ *     summary: Mark all notifications as read for the authenticated user
+ *     tags: [Notifications]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: All notifications marked as read
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 updatedCount:
+ *                   type: integer
+ */
+router.patch("/read-all", auth, NotificationController.markAllRead);
 
 /**
  * @swagger
@@ -86,7 +142,7 @@ router.get("/:id", auth, NotificationController.getNotificationById);
  * @swagger
  * /v1/notifications:
  *   post:
- *     summary: Create a new notification
+ *     summary: Create a new notification or broadcast (admin)
  *     tags: [Notifications]
  *     security:
  *       - bearerAuth: []
@@ -97,19 +153,32 @@ router.get("/:id", auth, NotificationController.getNotificationById);
  *           schema:
  *             type: object
  *             required:
- *               - userId
  *               - title
  *               - message
  *             properties:
  *               userId:
  *                 type: integer
  *                 example: 1
+ *               userIds:
+ *                 type: array
+ *                 items:
+ *                   type: integer
+ *               broadcast:
+ *                 type: boolean
+ *                 default: false
  *               title:
  *                 type: string
  *                 example: New Message
  *               message:
  *                 type: string
  *                 example: You have a new message
+ *               type:
+ *                 type: string
+ *                 enum: [info, success, warning, error]
+ *                 default: info
+ *               category:
+ *                 type: string
+ *                 default: Sistem
  *               status:
  *                 type: string
  *                 enum: [Unread, Read]
