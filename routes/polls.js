@@ -114,6 +114,52 @@ router.post("/", auth, PollController.createPoll);
 
 /**
  * @swagger
+ * /v1/polls/{id}/vote:
+ *   post:
+ *     summary: Submit or update a choice vote on a poll
+ *     tags: [Polls]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Poll ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - optionId
+ *             properties:
+ *               optionId:
+ *                 type: integer
+ *                 example: 1
+ *     responses:
+ *       200:
+ *         description: Vote recorded successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 poll:
+ *                   $ref: '#/components/schemas/Poll'
+ *       400:
+ *         description: Invalid request or poll has ended
+ *       404:
+ *         description: Poll or option not found
+ */
+router.post("/:id/vote", auth, PollController.votePoll);
+
+/**
+ * @swagger
  * /v1/polls/{id}:
  *   put:
  *     summary: Update poll

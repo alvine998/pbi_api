@@ -127,6 +127,8 @@ const options = {
             id: { type: "integer" },
             question: { type: "string" },
             endDate: { type: "string", format: "date-time" },
+            totalVotes: { type: "integer" },
+            selectedOptionId: { type: "integer", nullable: true },
             options: {
               type: "array",
               items: {
@@ -134,6 +136,7 @@ const options = {
                 properties: {
                   id: { type: "integer" },
                   text: { type: "string" },
+                  votes: { type: "integer" },
                 },
               },
             },
