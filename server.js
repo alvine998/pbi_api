@@ -106,10 +106,11 @@ sequelize
   .sync({ force: false })
   .then(() => {
     console.log("Database synced successfully");
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`Server is running on http://localhost:${PORT}`);
       console.log(`API Base URL: https://api.pbi-dashboard.example.com/v1`);
     });
+    require("./helpers/chatHub").attach(server);
   })
   .catch((err) => {
     console.error("Unable to sync database:", err);
