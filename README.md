@@ -22,6 +22,10 @@ cp .env.example .env
 npm run dev
 ```
 
+## Mart payments
+
+See [Poketo setup, migration, checkout and recovery](POKETO.md) before deploying the API on an existing database.
+
 ## Cloudflare R2 uploads
 
 Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, and `R2_PUBLIC_URL` in `.env`. `R2_PUBLIC_URL` must point to the public custom domain or public bucket URL and should not end with a slash. Uploads are stored under type-specific prefixes in R2; the `/uploads` API mount remains available for files created before this migration.

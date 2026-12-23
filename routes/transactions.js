@@ -1,13 +1,91 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/auth");
+const admin = require("../middleware/admin");
+const PaymentController = require("../controllers/PaymentController");
 const TransactionController = require("../controllers/TransactionController");
+
+router.use(auth);
+
+/**
+ * @swagger
+ * /v1/transactions/checkout:
+ *   post:
+ *     summary: Create a Mart order with server-priced items and Rp15000 shipping
+ *     tags: [Transactions]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: header
+ *         name: Idempotency-Key
+ *         required: true
+ *         schema: { type: string, example: mart-20261223-001 }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [items, expectedTotal, shipping, paymentMethod]
+ *             properties:
+ *               paymentMethod: { type: string, enum: [poketo, cash], example: poketo }
+ *               expectedTotal: { type: integer, example: 65000 }
+ *               fromCart: { type: boolean, default: false }
+ *               notes: { type: string }
+ *               shipping:
+ *                 type: object
+ *                 required: [name, phone, address]
+ *                 properties:
+ *                   name: { type: string, example: Rini }
+ *                   phone: { type: string, example: '081234567890' }
+ *                   address: { type: string, example: Jalan Melati 12 }
+ *               items:
+ *                 type: array
+ *                 minItems: 1
+ *                 maxItems: 49
+ *                 items:
+ *                   type: object
+ *                   required: [productId, quantity]
+ *                   properties:
+ *                     productId: { type: integer, example: 7 }
+ *                     quantity: { type: integer, example: 1 }
+ *     responses:
+ *       201:
+ *         description: New order with paymentUrl for pending Poketo invoices
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Transaction' }
+ *       200: { description: Existing order for this key }
+ *       400: { description: Invalid input }
+ *       409: { description: Cart, price, stock or checkout key conflict }
+ *       502: { description: Gateway unavailable. Retry with the same key. }
+ *       503: { description: Merchant not configured }
+ * /v1/transactions/{id}/payment:
+ *   post:
+ *     summary: Reconcile the signed-in buyer's invoice or resume interrupted creation
+ *     tags: [Transactions]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200:
+ *         description: Current transaction and pending payment URL
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Transaction' }
+ *       404: { description: Invoice not found for this buyer }
+ *       502: { description: Gateway unavailable }
+ */
+router.post("/checkout", PaymentController.checkout);
+router.post("/:id/payment", PaymentController.refresh);
 
 /**
  * @swagger
  * /v1/transactions:
  *   get:
- *     summary: List all transactions
+ *     summary: List own transactions (administrators can see all)
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -117,7 +195,7 @@ router.get(
  * @swagger
  * /v1/transactions:
  *   post:
- *     summary: Create a new transaction
+ *     summary: Create a manual transaction (admin only)
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -179,13 +257,13 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/Transaction'
  */
-router.post("/", auth, TransactionController.createTransaction);
+router.post("/", admin, TransactionController.createTransaction);
 
 /**
  * @swagger
  * /v1/transactions/{id}:
  *   put:
- *     summary: Update transaction status
+ *     summary: Update fulfillment or manual transaction status (admin only)
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -216,13 +294,13 @@ router.post("/", auth, TransactionController.createTransaction);
  *       404:
  *         description: Transaction not found
  */
-router.put("/:id", auth, TransactionController.updateTransaction);
+router.put("/:id", admin, TransactionController.updateTransaction);
 
 /**
  * @swagger
  * /v1/transactions/{id}:
  *   delete:
- *     summary: Delete transaction
+ *     summary: Delete a manual transaction (admin only)
  *     tags: [Transactions]
  *     security:
  *       - bearerAuth: []
@@ -238,6 +316,6 @@ router.put("/:id", auth, TransactionController.updateTransaction);
  *       404:
  *         description: Transaction not found
  */
-router.delete("/:id", auth, TransactionController.deleteTransaction);
+router.delete("/:id", admin, TransactionController.deleteTransaction);
 
 module.exports = router;

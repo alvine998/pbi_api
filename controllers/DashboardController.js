@@ -98,7 +98,11 @@ exports.getRecentTransactions = async (req, res) => {
   try {
     const { limit = 10 } = req.query;
 
+    const user = await User.findByPk(req.user.id, { attributes: ["role"] });
     const transactions = await Transaction.findAll({
+      where: user?.role?.toLowerCase() === "admin" ? {} : { userId: req.user.id },
+      attributes: ["id", "transactionNumber", "createdAt", "status", "paymentMethod",
+        "paymentStatus", "paymentChannel", "total", "environment"],
       limit: parseInt(limit),
       order: [["createdAt", "DESC"]],
     });

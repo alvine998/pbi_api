@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
+const admin = require("../middleware/admin");
 const auth = require("../middleware/auth");
 const ProductController = require("../controllers/ProductController");
 const { uploadParsedFiles } = require("../helpers/r2Storage");
@@ -90,7 +91,7 @@ router.get("/:id", ProductController.getProductById);
  * @swagger
  * /v1/products:
  *   post:
- *     summary: Create a new product
+ *     summary: Create a new product (admin only)
  *     tags: [Products]
  *     security:
  *       - bearerAuth: []
@@ -134,13 +135,13 @@ router.get("/:id", ProductController.getProductById);
  *                 product:
  *                   $ref: '#/components/schemas/Product'
  */
-router.post("/", auth, upload.array("images"), uploadParsedFiles("products"), ProductController.createProduct);
+router.post("/", auth, admin, upload.array("images"), uploadParsedFiles("products"), ProductController.createProduct);
 
 /**
  * @swagger
  * /v1/products/{id}:
  *   put:
- *     summary: Update product
+ *     summary: Update product (admin only)
  *     tags: [Products]
  *     security:
  *       - bearerAuth: []
@@ -189,6 +190,7 @@ router.post("/", auth, upload.array("images"), uploadParsedFiles("products"), Pr
 router.put(
   "/:id",
   auth,
+  admin,
   upload.array("images"),
   uploadParsedFiles("products"),
   ProductController.updateProduct
@@ -198,7 +200,7 @@ router.put(
  * @swagger
  * /v1/products/{id}:
  *   delete:
- *     summary: Delete product
+ *     summary: Delete product (admin only)
  *     tags: [Products]
  *     security:
  *       - bearerAuth: []
@@ -222,6 +224,6 @@ router.put(
  *       404:
  *         description: Product not found
  */
-router.delete("/:id", auth, ProductController.deleteProduct);
+router.delete("/:id", auth, admin, ProductController.deleteProduct);
 
 module.exports = router;

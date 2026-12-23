@@ -12,6 +12,8 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors({ origin: "*" }));
 app.use(morgan("dev"));
+// Signature verification requires the original bytes before JSON parsing.
+app.use("/v1/payments/poketo", require("./routes/poketo"));
 app.use(express.json({ limit: "200mb" }));
 app.use(express.urlencoded({ extended: true, limit: "200mb" }));
 app.use("/uploads", express.static("uploads")); // legacy files from before R2 migration
@@ -111,6 +113,16 @@ sequelize
       console.log(`API Base URL: https://api.pbi-dashboard.example.com/v1`);
     });
     require("./helpers/chatHub").attach(server);
+    const { recoverExpired } = require("./services/martCheckout");
+    const reconcile = async () => {
+      try {
+        await recoverExpired();
+      } catch (error) {
+        console.error("Poketo reconciliation failed", error.name);
+      }
+      setTimeout(reconcile, 60000).unref();
+    };
+    reconcile();
   })
   .catch((err) => {
     console.error("Unable to sync database:", err);

@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const admin = require("../middleware/admin");
 const auth = require("../middleware/auth");
 const UserController = require("../controllers/UserController");
 
@@ -81,7 +82,7 @@ router.get("/:id", auth, UserController.getUserById);
  * @swagger
  * /v1/users:
  *   post:
- *     summary: Create a new user
+ *     summary: Create a new user (admin only)
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -120,13 +121,13 @@ router.get("/:id", auth, UserController.getUserById);
  *             schema:
  *               $ref: '#/components/schemas/User'
  */
-router.post("/", auth, UserController.createUser);
+router.post("/", auth, admin, UserController.createUser);
 
 /**
  * @swagger
  * /v1/users/{id}:
  *   put:
- *     summary: Update user
+ *     summary: Update user (admin only)
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -170,13 +171,13 @@ router.post("/", auth, UserController.createUser);
  *       404:
  *         description: User not found
  */
-router.put("/:id", auth, UserController.updateUser);
+router.put("/:id", auth, admin, UserController.updateUser);
 
 /**
  * @swagger
  * /v1/users/{id}:
  *   delete:
- *     summary: Delete user
+ *     summary: Delete user (admin only)
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -200,6 +201,6 @@ router.put("/:id", auth, UserController.updateUser);
  *       404:
  *         description: User not found
  */
-router.delete("/:id", auth, UserController.deleteUser);
+router.delete("/:id", auth, admin, UserController.deleteUser);
 
 module.exports = router;

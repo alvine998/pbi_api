@@ -49,7 +49,8 @@ const Transaction = sequelize.define("Transaction", {
       "credit_card",
       "debit_card",
       "e_wallet",
-      "bank_transfer"
+      "bank_transfer",
+      "poketo"
     ),
     defaultValue: "cash",
   },
@@ -61,13 +62,28 @@ const Transaction = sequelize.define("Transaction", {
     type: DataTypes.ENUM("pending", "processing", "completed", "cancelled"),
     defaultValue: "pending",
   },
+  checkoutKey: { type: DataTypes.STRING(64), unique: true },
+  checkoutHash: DataTypes.STRING(64),
+  shipping: DataTypes.JSON,
+  shippingCost: DataTypes.INTEGER,
+  environment: DataTypes.STRING(10),
+  invoiceId: { type: DataTypes.STRING, unique: true },
+  invoiceStatus: DataTypes.STRING(20),
+  paymentUrl: DataTypes.TEXT,
+  paymentChannel: DataTypes.STRING(40),
+  totalAmount: DataTypes.DECIMAL(15, 2),
+  expiresAt: DataTypes.DATE,
+  paidAt: DataTypes.DATE,
   notes: {
     type: DataTypes.TEXT,
   },
+}, {
+  indexes: [{ name: "pending_invoices", fields: ["environment", "paymentStatus", "expiresAt"] }],
 });
 
 // Generate transaction number before create
 Transaction.beforeCreate(async (transaction) => {
+  if (transaction.transactionNumber) return;
   const date = new Date();
   const prefix = `TRX${date.getFullYear()}${String(
     date.getMonth() + 1
@@ -83,5 +99,10 @@ Transaction.beforeCreate(async (transaction) => {
     "0"
   )}`;
 });
+
+Transaction.prototype.toJSON = function () {
+  const { checkoutKey, checkoutHash, ...data } = this.get({ plain: true });
+  return data;
+};
 
 module.exports = Transaction;

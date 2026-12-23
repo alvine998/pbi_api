@@ -107,7 +107,7 @@ router.get("/activities", DashboardController.getRecentActivities);
  *                   items:
  *                     $ref: '#/components/schemas/Transaction'
  */
-router.get("/transactions", DashboardController.getRecentTransactions);
+router.get("/transactions", auth, DashboardController.getRecentTransactions);
 
 /**
  * @swagger
