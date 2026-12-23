@@ -2,15 +2,16 @@
 
 Cart and Buy Now use the authenticated Mart checkout. Poketo hosts method selection and payment in the browser. The app checks the order on return and lets the buyer resume from **Akun → Riwayat Transaksi**. Cash on delivery uses the same price and inventory checks and skips Poketo.
 
-## Deployment
+## Sandbox deployment
 
 1. Back up the existing MySQL database and apply [20261223_add_poketo.sql](migrations/20261223_add_poketo.sql) once **before** the updated API starts. Fresh databases get the fields from Sequelize. Existing databases need the migration because sync does not alter existing columns.
-2. Use a separate test database and API deployment for sandbox. Simulations update that database's inventory, orders, and revenue. Set a private JWT_SECRET and the following server environment variables. Keep both Poketo secrets out of the app, browser, logs, and Git.
-3. In the [Poketo merchant settings](https://poketo.id/docs), configure the HTTPS webhook on the matching API deployment. The app currently targets https://hello.pbi.web.id/v1 so the production webhook would be `https://hello.pbi.web.id/v1/payments/poketo/webhook`. For staging use the staging host and point the test app there. Preserve the original JSON body and Poketo headers through any reverse proxy.
-4. Restart the API, use **Kirim tes** in Poketo to check for HTTP 200, then run the sandbox steps below. Use the live merchant key and matching signing secret only on the live deployment.
+2. Point the test app and API at your staging API and test database respectively. Simulations update PBI inventory, orders, and revenue in that database.
+3. In Poketo, open **Merchant → Pengaturan API** and create a sandbox key. Set the webhook to `https://<staging-api-host>/v1/payments/poketo/webhook`. Preserve the original JSON body and Poketo headers through the reverse proxy. [Poketo API documentation](https://poketo.id/docs)
+4. Set the credentials below on the API server and restart it. Use **Kirim tes** in Poketo to check for HTTP 200, then place a test order and simulate payment from its Poketo checkout page.
 
 | API environment variable | Value |
 | --- | --- |
+| POKETO_ENVIRONMENT | Defaults to `sandbox`. Set `live` explicitly when deploying live payments. |
 | POKETO_SECRET_KEY | Merchant key starting with `sk_test_` for sandbox or `sk_live_` for live |
 | POKETO_WEBHOOK_SECRET | Merchant webhook signing secret starting with `whsec_` |
 | POKETO_REDIRECT_URL | Optional HTTPS return page. Leave blank to stay on the Poketo receipt page. |

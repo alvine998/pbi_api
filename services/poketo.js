@@ -9,6 +9,7 @@ class PaymentError extends Error {
 }
 
 function config() {
+  const environment = process.env.POKETO_ENVIRONMENT ?? "sandbox";
   const key = process.env.POKETO_SECRET_KEY;
   const secret = process.env.POKETO_WEBHOOK_SECRET;
   const redirectUrl = process.env.POKETO_REDIRECT_URL || undefined;
@@ -16,7 +17,11 @@ function config() {
       (redirectUrl && (!URL.canParse(redirectUrl) || new URL(redirectUrl).protocol !== "https:"))) {
     throw new PaymentError(503, "Pembayaran Poketo belum dikonfigurasi.");
   }
-  return { key, secret, environment: key.startsWith("sk_test_") ? "sandbox" : "live", redirectUrl };
+  const keyEnvironment = key.startsWith("sk_test_") ? "sandbox" : "live";
+  if (environment !== keyEnvironment) {
+    throw new PaymentError(503, "API key Poketo tidak sesuai dengan lingkungan pembayaran.");
+  }
+  return { key, secret, environment, redirectUrl };
 }
 
 async function request(order, create) {

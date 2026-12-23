@@ -4,14 +4,31 @@ const { createHmac } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 const express = require("express");
 const { once } = require("node:events");
-const { verifyWebhook } = require("../services/poketo");
+const { config, verifyWebhook } = require("../services/poketo");
 
 process.env.POKETO_SECRET_KEY = "sk_test_fixture";
 process.env.POKETO_WEBHOOK_SECRET = "whsec_fixture";
 process.env.JWT_SECRET = "test-only";
 process.env.POKETO_REDIRECT_URL = "";
+process.env.POKETO_ENVIRONMENT = "sandbox";
 const sign = (body, t = Math.floor(Date.now() / 1000)) =>
   "t=" + t + ",v1=" + createHmac("sha256", "whsec_fixture").update(t + ".").update(body).digest("hex");
+
+test("sandbox is the default and the key must match the configured environment", () => {
+  try {
+    delete process.env.POKETO_ENVIRONMENT;
+    assert.equal(config().environment, "sandbox");
+    process.env.POKETO_SECRET_KEY = "sk_live_fixture";
+    assert.throws(config, { status: 503 });
+    process.env.POKETO_ENVIRONMENT = "live";
+    assert.equal(config().environment, "live");
+    process.env.POKETO_SECRET_KEY = "sk_test_fixture";
+    assert.throws(config, { status: 503 });
+  } finally {
+    process.env.POKETO_ENVIRONMENT = "sandbox";
+    process.env.POKETO_SECRET_KEY = "sk_test_fixture";
+  }
+});
 
 test("raw webhook verification rejects tampering and expired signatures", () => {
   const body = Buffer.from('{ "type": "ping" }');
